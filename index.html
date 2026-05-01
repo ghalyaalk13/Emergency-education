@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learn Emergencies with Ghalya - لوحة المعلومات</title>
+    
+    <!-- إعدادات تطبيق الويب (PWA) -->
+    <meta name="theme-color" content="#0d9488">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/2966/2966327.png">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #fafaf9; 
+            color: #1c1917; 
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 40vh;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .tab-active {
+            background-color: #0d9488;
+            color: white;
+            border-color: #0d9488;
+        }
+        .tab-inactive {
+            background-color: transparent;
+            color: #57534e;
+            border-color: #d6d3d1;
+        }
+    </style>
+
+    <!-- Chosen Palette: Warm neutral background (stone-50), subtle teal/blue accents (teal-600, blue-600), dark slate for text. -->
+    <!-- Application Structure Plan: A single-page stakeholder dashboard. Uses a top-down flow: Overview -> Core Pillars (Interactive Tabs) -> AI & Gamification Analysis (Radar Chart) -> Business & Execution (Roadmap + Donut Chart). This structure chunks complex technical/business data into digestible, interactive segments suitable for quick exploration. -->
+    <!-- Visualization & Content Choices: 1. Core Pillars -> HTML/CSS Tabs -> Avoids clutter. 2. AI/Gamification -> Chart.js Radar -> Shows multi-faceted strengths. 3. Monetization -> Chart.js Doughnut -> Shows proportion of revenue streams. 4. Architecture -> Styled HTML Flexbox -> Avoids SVG/Mermaid. Confirming NO SVG/Mermaid. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="antialiased">
+
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">❤️‍🩹</span>
+                    <span class="font-bold text-xl md:text-2xl text-teal-700" data-i18n="app_title">Learn Emergencies with Ghalya</span>
+                </div>
+                <div class="hidden md:flex gap-6 text-sm font-semibold text-stone-600 items-center">
+                    <a href="#overview" class="hover:text-teal-600 transition" data-i18n="nav_overview">نظرة عامة</a>
+                    <a href="#pillars" class="hover:text-teal-600 transition" data-i18n="nav_pillars">الركائز الأساسية</a>
+                    <a href="#intelligence" class="hover:text-teal-600 transition" data-i18n="nav_intel">الذكاء والتلعيب</a>
+                    <a href="#business" id="nav-business" class="hidden hover:text-teal-600 transition" data-i18n="nav_business">الأعمال (للمؤسس)</a>
+                    
+                    <div class="flex items-center border-s border-stone-200 ps-4 ms-2 gap-2">
+                        <button onclick="toggleViewMode()" id="view-toggle-btn" class="px-4 py-1.5 bg-stone-100 hover:bg-stone-200 border border-stone-300 text-stone-700 rounded-full text-xs font-bold transition" data-i18n="btn_student">عرض الطالب</button>
+                        <button onclick="toggleLanguage()" id="lang-toggle-btn" class="px-4 py-1.5 bg-teal-700 hover:bg-teal-800 text-white rounded-full text-xs font-bold transition" data-i18n="lang_btn">English</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-16">
+
+        <section id="overview" class="text-center py-12 bg-white rounded-3xl shadow-sm border border-stone-100">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-stone-800 mb-4" data-i18n="hero_title">Learn Emergencies with Ghalya</h1>
+            <p class="text-lg md:text-xl text-stone-500 max-w-3xl mx-auto mb-8 leading-relaxed" data-i18n="hero_desc">
+                منصة تعليمية طبية رقمية متقدمة تجمع بين التعلم العميق، المحاكاة الواقعية، والذكاء الاصطناعي التكيفي لتدريب الكوادر الطبية على الإسعافات الأولية وأمراض القلب.
+            </p>
+            <div class="flex flex-wrap justify-center gap-4">
+                <span class="px-4 py-2 bg-stone-100 text-stone-700 rounded-full text-sm font-semibold" data-i18n="tag_1">⚕️ طلاب الطب والتمريض</span>
+                <span class="px-4 py-2 bg-stone-100 text-stone-700 rounded-full text-sm font-semibold" data-i18n="tag_2">🚑 المسعفون</span>
+                <span class="px-4 py-2 bg-stone-100 text-stone-700 rounded-full text-sm font-semibold" data-i18n="tag_3">🚀 تقنية متوافقة مع HIPAA</span>
+            </div>
+        </section>
+
+        <section id="pillars" class="scroll-mt-20">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-stone-800 mb-2" data-i18n="pillars_title">الركائز التقنية والتعليمية</h2>
+                <p class="text-stone-500 leading-relaxed max-w-4xl" data-i18n="pillars_desc">
+                    يستعرض هذا القسم البنية التحتية والمحتوى الأساسي للمنصة. يمكنك التنقل بين التبويبات أدناه لاستكشاف المعمارية التقنية، تصميم المحتوى التعليمي، ومحرك المحاكاة الديناميكي الذي يشكل جوهر تجربة المنصة.
+                </p>
+            </div>
+
+            <div class="flex flex-wrap gap-2 mb-6 border-b border-stone-200 pb-4" id="tabs-container">
+                <button onclick="switchTab('architecture')" id="tab-architecture" class="tab-active border px-6 py-2 rounded-full font-semibold transition duration-200" data-i18n="tab_arch">⚙️ بنية النظام</button>
+                <button onclick="switchTab('content')" id="tab-content" class="tab-inactive border px-6 py-2 rounded-full font-semibold transition duration-200" data-i18n="tab_content">📚 المحتوى التعليمي</button>
+                <button onclick="switchTab('simulation')" id="tab-simulation" class="tab-inactive border px-6 py-2 rounded-full font-semibold transition duration-200" data-i18n="tab_sim">🎮 محرك المحاكاة</button>
+            </div>
+
+            <div class="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-stone-100 min-h-[300px]">
+                
+                <div id="content-architecture" class="block animate-fade-in">
+                    <h3 class="text-xl font-bold text-teal-700 mb-6" data-i18n="arch_title">المعمارية التقنية (Microservices)</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+                        <div class="bg-stone-50 p-6 rounded-2xl border border-stone-200">
+                            <div class="text-4xl mb-3">📱</div>
+                            <h4 class="font-bold text-stone-800 mb-2" data-i18n="arch_frontend">الواجهة الأمامية</h4>
+                            <p class="text-sm text-stone-600 mb-2" data-i18n="arch_fe_desc1">Web: Next.js (React)</p>
+                            <p class="text-sm text-stone-600" data-i18n="arch_fe_desc2">Mobile: React Native</p>
+                        </div>
+                        <div class="flex items-center justify-center hidden md:flex text-stone-300 text-3xl ltr-arrow">➔</div>
+                        <div class="bg-stone-50 p-6 rounded-2xl border border-stone-200">
+                            <div class="text-4xl mb-3">⚙️</div>
+                            <h4 class="font-bold text-stone-800 mb-2" data-i18n="arch_backend">الواجهة الخلفية & الذكاء</h4>
+                            <p class="text-sm text-stone-600 mb-2" data-i18n="arch_be_desc1">Node.js: Simulation Engine</p>
+                            <p class="text-sm text-stone-600 mb-2" data-i18n="arch_be_desc2">FastAPI: AI & Analytics</p>
+                            <p class="text-sm text-teal-600 font-semibold" data-i18n="arch_be_desc3">WebSockets للوقت الفعلي</p>
+                        </div>
+                        <div class="flex items-center justify-center hidden md:flex text-stone-300 text-3xl ltr-arrow">➔</div>
+                        <div class="bg-stone-50 p-6 rounded-2xl border border-stone-200">
+                            <div class="text-4xl mb-3">🗄️</div>
+                            <h4 class="font-bold text-stone-800 mb-2" data-i18n="arch_db">قواعد البيانات</h4>
+                            <p class="text-sm text-stone-600 mb-2" data-i18n="arch_db_desc1">PostgreSQL: البيانات المهيكلة</p>
+                            <p class="text-sm text-stone-600 mb-2" data-i18n="arch_db_desc2">MongoDB: سجلات المحاكاة</p>
+                            <p class="text-sm text-stone-600" data-i18n="arch_db_desc3">Redis: Leaderboards</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="content-content" class="hidden animate-fade-in">
+                    <h3 class="text-xl font-bold text-teal-700 mb-6" data-i18n="content_title">تصميم المحتوى (Micro-learning)</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div class="border-s-4 border-rose-500 ps-4">
+                            <h4 class="font-bold text-lg text-stone-800 mb-3" data-i18n="content_er_title">🚨 مسار الطوارئ والإسعافات</h4>
+                            <ul class="space-y-2 text-stone-600">
+                                <li data-i18n="content_er_1">• منهجية A-B-C-D-E التفاعلية.</li>
+                                <li data-i18n="content_er_2">• إدارة الصدمات (Trauma)، الحروق، والنزيف.</li>
+                                <li data-i18n="content_er_3">• خوارزميات CPR محولة لشجرة قرارات.</li>
+                            </ul>
+                        </div>
+                        <div class="border-s-4 border-blue-500 ps-4">
+                            <h4 class="font-bold text-lg text-stone-800 mb-3" data-i18n="content_ecg_title">🫀 مسار القلب وتخطيط ECG</h4>
+                            <ul class="space-y-2 text-stone-600">
+                                <li data-i18n="content_ecg_1">• منهجية الفحص السداسي لقراءة التخطيط.</li>
+                                <li data-i18n="content_ecg_2">• مكتبة تفاعلية للموجات (P wave, QRS).</li>
+                                <li data-i18n="content_ecg_3">• حالات STEMI/NSTEMI واضطرابات النظم.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="content-simulation" class="hidden animate-fade-in">
+                    <h3 class="text-xl font-bold text-teal-700 mb-6" data-i18n="sim_title">محرك المحاكاة الديناميكي</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-stone-800 text-stone-100 p-6 rounded-2xl">
+                            <div class="text-3xl mb-2">🏥</div>
+                            <h4 class="font-bold text-lg text-rose-400 mb-2" data-i18n="sim_er_title">محاكي الطوارئ (ER)</h4>
+                            <p class="text-sm text-stone-300 mb-3" data-i18n="sim_er_desc">متغيرات ديناميكية تتأثر بقراراتك. إعطاء دواء يغير المؤشرات الحيوية برمجياً.</p>
+                            <div class="flex gap-2">
+                                <span class="bg-stone-700 text-xs px-2 py-1 rounded" data-i18n="sim_er_tag1">ضغط الوقت</span>
+                                <span class="bg-stone-700 text-xs px-2 py-1 rounded" data-i18n="sim_er_tag2">تعدد النهايات</span>
+                            </div>
+                        </div>
+                        <div class="bg-stone-800 text-stone-100 p-6 rounded-2xl">
+                            <div class="text-3xl mb-2">📈</div>
+                            <h4 class="font-bold text-lg text-teal-400 mb-2" data-i18n="sim_ecg_title">مولد ECG الديناميكي</h4>
+                            <p class="text-sm text-stone-300 mb-3" data-i18n="sim_ecg_desc">رسم الموجات برمجياً على Canvas. ليس صوراً ثابتة! إضافة تشويش وتغيير النظم فجأة.</p>
+                            <div class="flex gap-2">
+                                <span class="bg-stone-700 text-xs px-2 py-1 rounded" data-i18n="sim_ecg_tag1">Noise/Artifact</span>
+                                <span class="bg-stone-700 text-xs px-2 py-1 rounded" data-i18n="sim_ecg_tag2">Real-time Vitals</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <section id="intelligence" class="scroll-mt-20">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-stone-800 mb-2" data-i18n="intel_title">الذكاء الاصطناعي ونظام التلعيب</h2>
+                <p class="text-stone-500 leading-relaxed max-w-4xl" data-i18n="intel_desc">
+                    هنا نوضح كيف يتكامل الذكاء الاصطناعي مع آليات الألعاب لرفع مستوى التفاعل. الرسم البياني يوضح قوة الميزات التنافسية وتأثيرها المزدوج على استبقاء المستخدمين وجودة التعليم الطبي.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-stone-100">
+                
+                <div class="space-y-6">
+                    <div class="flex items-start gap-4">
+                        <div class="bg-teal-100 text-teal-700 p-3 rounded-xl text-2xl">🤖</div>
+                        <div>
+                            <h4 class="font-bold text-lg text-stone-800" data-i18n="intel_ai_title">التعلم التكيفي (Adaptive AI)</h4>
+                            <p class="text-stone-600 text-sm" data-i18n="intel_ai_desc">يقوم النظام باكتشاف نقاط الضعف (مثل الفشل المتكرر في قراءة AFib) ويولد أسئلة وحالات مخصصة لمعالجتها. يتضمن Chat Tutor يشرح الأخطاء خطوة بخطوة.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start gap-4">
+                        <div class="bg-orange-100 text-orange-700 p-3 rounded-xl text-2xl">🏆</div>
+                        <div>
+                            <h4 class="font-bold text-lg text-stone-800" data-i18n="intel_game_title">نظام التلعيب (Gamification)</h4>
+                            <p class="text-stone-600 text-sm" data-i18n="intel_game_desc">نقاط النبض (XP)، رتب تبدأ من طالب وحتى أسطورة الطوارئ، مهام يومية، ونظام استمرارية (Streak) ينطفئ إذا توقف التدريب.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-4">
+                        <div class="bg-indigo-100 text-indigo-700 p-3 rounded-xl text-2xl">🌍</div>
+                        <div>
+                            <h4 class="font-bold text-lg text-stone-800" data-i18n="intel_global_title">ميزات عالمية مبتكرة</h4>
+                            <p class="text-stone-600 text-sm" data-i18n="intel_global_desc">Multiplayer Code Blue للتدريب التعاوني، و AR CPR لقياس جودة الضغطات، وإمكانية تصوير ECG حقيقي لتحويله إلى محاكاة تفاعلية.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="w-full">
+                    <div class="chart-container">
+                        <canvas id="aiRadarChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <section id="business" class="hidden scroll-mt-20 pb-12">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-stone-800 mb-2" data-i18n="biz_title">خارطة الطريق ونموذج العمل (خاص بالمؤسس)</h2>
+                <p class="text-stone-500 leading-relaxed max-w-4xl" data-i18n="biz_desc">
+                    الخطة الاستراتيجية لإطلاق المنصة وتحقيق العوائد المالية. نعرض هنا تسلسل الإطلاق (Roadmap) وتوزيع مصادر الدخل المتوقعة وفقاً لنموذج العمل.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                
+                <div class="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-stone-100">
+                    <h3 class="text-xl font-bold text-teal-700 mb-6" data-i18n="biz_rev_title">مصادر الدخل (Monetization)</h3>
+                    <div class="chart-container">
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                    <div class="mt-6 space-y-3">
+                        <div class="flex justify-between items-center text-sm border-b border-stone-100 pb-2">
+                            <span class="font-semibold text-stone-700" data-i18n="biz_rev_1_title">🏢 B2B / مؤسسات</span>
+                            <span class="text-stone-500" data-i18n="biz_rev_1_desc">تراخيص للكليات والمستشفيات + لوحة تحكم</span>
+                        </div>
+                        <div class="flex justify-between items-center text-sm border-b border-stone-100 pb-2">
+                            <span class="font-semibold text-stone-700" data-i18n="biz_rev_2_title">⭐ Pro Subscription</span>
+                            <span class="text-stone-500" data-i18n="biz_rev_2_desc">$9.99/شهر لمحاكاة متقدمة و AI Tutor</span>
+                        </div>
+                        <div class="flex justify-between items-center text-sm">
+                            <span class="font-semibold text-stone-700" data-i18n="biz_rev_3_title">🆓 Freemium / شهادات</span>
+                            <span class="text-stone-500" data-i18n="biz_rev_3_desc">أساسيات مجانية + دفع مقابل الشهادات</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-stone-100">
+                    <h3 class="text-xl font-bold text-teal-700 mb-6" data-i18n="biz_map_title">خطة التنفيذ (Roadmap)</h3>
+                    <div class="relative border-s-2 border-stone-200 ps-6 space-y-8">
+                        
+                        <div class="relative">
+                            <div class="absolute -start-[31px] bg-teal-500 w-4 h-4 rounded-full border-4 border-white"></div>
+                            <h4 class="font-bold text-stone-800" data-i18n="biz_q1_title">Q1 - النسخة الأولية (MVP)</h4>
+                            <p class="text-sm text-stone-600 mt-1" data-i18n="biz_q1_desc">محاكي ECG أساسي، دروس نظرية، ونظام إدارة الحسابات.</p>
+                        </div>
+
+                        <div class="relative">
+                            <div class="absolute -start-[31px] bg-stone-300 w-4 h-4 rounded-full border-4 border-white"></div>
+                            <h4 class="font-bold text-stone-800" data-i18n="biz_q2_title">Q2 - الإصدار الأول (V1)</h4>
+                            <p class="text-sm text-stone-600 mt-1" data-i18n="biz_q2_desc">إطلاق نظام محاكاة الطوارئ، التلعيب، ونسخة الموبايل (Beta).</p>
+                        </div>
+
+                        <div class="relative">
+                            <div class="absolute -start-[31px] bg-stone-300 w-4 h-4 rounded-full border-4 border-white"></div>
+                            <h4 class="font-bold text-stone-800" data-i18n="biz_q3_title">Q3 - الإصدار الثاني (V2)</h4>
+                            <p class="text-sm text-stone-600 mt-1" data-i18n="biz_q3_desc">دمج المساعد الذكي (AI Tutor) ونظام اللعب الجماعي (Multiplayer).</p>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-stone-900 text-stone-400 py-8 text-center text-sm">
+        <p data-i18n="footer_text">تم بناء هذه الواجهة التفاعلية بناءً على وثيقة تصميم منصة Learn Emergencies with Ghalya.</p>
+    </footer>
+
+    <!-- تسجيل Service Worker ليعمل أوفلاين وكتطبيق -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(registration => console.log('App is ready for offline and install.'))
+                    .catch(err => console.log('ServiceWorker failed:', err));
+            });
+        }
+    </script>
+
+    <script>
+        // --- State Management ---
+        let isFounderMode = false;
+        let currentLang = 'ar';
+        let radarChartInstance = null;
+        let revenueChartInstance = null;
+
+        // --- Translation Dictionary ---
+        const i18n = {
+            ar: {
+                app_title: "Learn Emergencies with Ghalya",
+                nav_overview: "نظرة عامة",
+                nav_pillars: "الركائز الأساسية",
+                nav_intel: "الذكاء والتلعيب",
+                nav_business: "الأعمال (للمؤسس)",
+                btn_student: "عرض الطالب",
+                btn_founder: "وضع المؤسس (مفعل)",
+                lang_btn: "English",
+                hero_title: "Learn Emergencies with Ghalya",
+                hero_desc: "منصة تعليمية طبية رقمية متقدمة تجمع بين التعلم العميق، المحاكاة الواقعية، والذكاء الاصطناعي التكيفي لتدريب الكوادر الطبية على الإسعافات الأولية وأمراض القلب.",
+                tag_1: "⚕️ طلاب الطب والتمريض",
+                tag_2: "🚑 المسعفون",
+                tag_3: "🚀 تقنية متوافقة مع HIPAA",
+                pillars_title: "الركائز التقنية والتعليمية",
+                pillars_desc: "يستعرض هذا القسم البنية التحتية والمحتوى الأساسي للمنصة. يمكنك التنقل بين التبويبات أدناه لاستكشاف المعمارية التقنية، تصميم المحتوى التعليمي، ومحرك المحاكاة الديناميكي الذي يشكل جوهر تجربة المنصة.",
+                tab_arch: "⚙️ بنية النظام",
+                tab_content: "📚 المحتوى التعليمي",
+                tab_sim: "🎮 محرك المحاكاة",
+                arch_title: "المعمارية التقنية (Microservices)",
+                arch_frontend: "الواجهة الأمامية",
+                arch_backend: "الواجهة الخلفية & الذكاء",
+                arch_db: "قواعد البيانات",
+                arch_fe_desc1: "Web: Next.js (React)",
+                arch_fe_desc2: "Mobile: React Native",
+                arch_be_desc1: "Node.js: Simulation Engine",
+                arch_be_desc2: "FastAPI: AI & Analytics",
+                arch_be_desc3: "WebSockets للوقت الفعلي",
+                arch_db_desc1: "PostgreSQL: البيانات المهيكلة",
+                arch_db_desc2: "MongoDB: سجلات المحاكاة",
+                arch_db_desc3: "Redis: Leaderboards",
+                content_title: "تصميم المحتوى (Micro-learning)",
+                content_er_title: "🚨 مسار الطوارئ والإسعافات",
+                content_er_1: "• منهجية A-B-C-D-E التفاعلية.",
+                content_er_2: "• إدارة الصدمات (Trauma)، الحروق، والنزيف.",
+                content_er_3: "• خوارزميات CPR محولة لشجرة قرارات.",
+                content_ecg_title: "🫀 مسار القلب وتخطيط ECG",
+                content_ecg_1: "• منهجية الفحص السداسي لقراءة التخطيط.",
+                content_ecg_2: "• مكتبة تفاعلية للموجات (P wave, QRS).",
+                content_ecg_3: "• حالات STEMI/NSTEMI واضطرابات النظم.",
+                sim_title: "محرك المحاكاة الديناميكي",
+                sim_er_title: "🏥 محاكي الطوارئ (ER)",
+                sim_er_desc: "متغيرات ديناميكية تتأثر بقراراتك. إعطاء دواء يغير المؤشرات الحيوية برمجياً.",
+                sim_er_tag1: "ضغط الوقت",
+                sim_er_tag2: "تعدد النهايات",
+                sim_ecg_title: "📈 مولد ECG الديناميكي",
+                sim_ecg_desc: "رسم الموجات برمجياً على Canvas. ليس صوراً ثابتة! إضافة تشويش وتغيير النظم فجأة.",
+                sim_ecg_tag1: "Noise/Artifact",
+                sim_ecg_tag2: "Real-time Vitals",
+                intel_title: "الذكاء الاصطناعي ونظام التلعيب",
+                intel_desc: "هنا نوضح كيف يتكامل الذكاء الاصطناعي مع آليات الألعاب لرفع مستوى التفاعل. الرسم البياني يوضح قوة الميزات التنافسية وتأثيرها المزدوج على استبقاء المستخدمين وجودة التعليم الطبي.",
+                intel_ai_title: "التعلم التكيفي (Adaptive AI)",
+                intel_ai_desc: "يقوم النظام باكتشاف نقاط الضعف (مثل الفشل المتكرر في قراءة AFib) ويولد أسئلة وحالات مخصصة لمعالجتها. يتضمن Chat Tutor يشرح الأخطاء خطوة بخطوة.",
+                intel_game_title: "نظام التلعيب (Gamification)",
+                intel_game_desc: "نقاط النبض (XP)، رتب تبدأ من طالب وحتى أسطورة الطوارئ، مهام يومية، ونظام استمرارية (Streak) ينطفئ إذا توقف التدريب.",
+                intel_global_title: "ميزات عالمية مبتكرة",
+                intel_global_desc: "Multiplayer Code Blue للتدريب التعاوني، و AR CPR لقياس جودة الضغطات، وإمكانية تصوير ECG حقيقي لتحويله إلى محاكاة تفاعلية.",
+                biz_title: "خارطة الطريق ونموذج العمل (خاص بالمؤسس)",
+                biz_desc: "الخطة الاستراتيجية لإطلاق المنصة وتحقيق العوائد المالية. نعرض هنا تسلسل الإطلاق (Roadmap) وتوزيع مصادر الدخل المتوقعة وفقاً لنموذج العمل.",
+                biz_rev_title: "مصادر الدخل (Monetization)",
+                biz_rev_1_title: "🏢 B2B / مؤسسات",
+                biz_rev_1_desc: "تراخيص للكليات والمستشفيات + لوحة تحكم",
+                biz_rev_2_title: "⭐ Pro Subscription",
+                biz_rev_2_desc: "$9.99/شهر لمحاكاة متقدمة و AI Tutor",
+                biz_rev_3_title: "🆓 Freemium / شهادات",
+                biz_rev_3_desc: "أساسيات مجانية + دفع مقابل الشهادات",
+                biz_map_title: "خطة التنفيذ (Roadmap)",
+                biz_q1_title: "Q1 - النسخة الأولية (MVP)",
+                biz_q1_desc: "محاكي ECG أساسي، دروس نظرية، ونظام إدارة الحسابات.",
+                biz_q2_title: "Q2 - الإصدار الأول (V1)",
+                biz_q2_desc: "إطلاق نظام محاكاة الطوارئ، التلعيب، ونسخة الموبايل (Beta).",
+                biz_q3_title: "Q3 - الإصدار الثاني (V2)",
+                biz_q3_desc: "دمج المساعد الذكي (AI Tutor) ونظام اللعب الجماعي (Multiplayer).",
+                footer_text: "تم بناء هذه الواجهة التفاعلية بناءً على وثيقة تصميم منصة Learn Emergencies with Ghalya.",
+                radar_labels: ['محاكاة الواقع', 'التعلم التكيفي (AI)', 'التلعيب', 'اللعب الجماعي', 'تنوع الحالات', 'التقييم الفوري'],
+                radar_dataset: 'قوة الميزات في المنصة',
+                donut_labels: ['B2B / مؤسسات', 'Pro Subscription', 'Freemium / شهادات']
+            },
+            en: {
+                app_title: "Learn Emergencies with Ghalya",
+                nav_overview: "Overview",
+                nav_pillars: "Core Pillars",
+                nav_intel: "AI & Gamification",
+                nav_business: "Business (Founder)",
+                btn_student: "Student View",
+                btn_founder: "Founder Mode (Active)",
+                lang_btn: "عربي",
+                hero_title: "Learn Emergencies with Ghalya",
+                hero_desc: "An advanced digital medical education platform combining deep learning, realistic simulation, and adaptive AI to train medical staff in first aid and cardiology.",
+                tag_1: "⚕️ Med & Nursing Students",
+                tag_2: "🚑 Paramedics",
+                tag_3: "🚀 HIPAA Compliant",
+                pillars_title: "Technical & Educational Pillars",
+                pillars_desc: "This section showcases the platform's infrastructure and core content. Navigate between the tabs below to explore the technical architecture, instructional design, and dynamic simulation engine that form the core experience.",
+                tab_arch: "⚙️ Architecture",
+                tab_content: "📚 Content",
+                tab_sim: "🎮 Simulation Engine",
+                arch_title: "Technical Architecture (Microservices)",
+                arch_frontend: "Frontend",
+                arch_backend: "Backend & AI",
+                arch_db: "Databases",
+                arch_fe_desc1: "Web: Next.js (React)",
+                arch_fe_desc2: "Mobile: React Native",
+                arch_be_desc1: "Node.js: Simulation Engine",
+                arch_be_desc2: "FastAPI: AI & Analytics",
+                arch_be_desc3: "WebSockets for Real-time",
+                arch_db_desc1: "PostgreSQL: Structured Data",
+                arch_db_desc2: "MongoDB: Simulation Logs",
+                arch_db_desc3: "Redis: Leaderboards",
+                content_title: "Content Design (Micro-learning)",
+                content_er_title: "🚨 ER & First Aid Path",
+                content_er_1: "• Interactive A-B-C-D-E methodology.",
+                content_er_2: "• Trauma, Burns, and Bleeding management.",
+                content_er_3: "• CPR algorithms mapped to decision trees.",
+                content_ecg_title: "🫀 Cardiology & ECG Path",
+                content_ecg_1: "• Six-step systematic ECG interpretation.",
+                content_ecg_2: "• Interactive wave library (P wave, QRS).",
+                content_ecg_3: "• STEMI/NSTEMI and Arrhythmias cases.",
+                sim_title: "Dynamic Simulation Engine",
+                sim_er_title: "🏥 Emergency Room (ER) Simulator",
+                sim_er_desc: "Dynamic variables affected by your decisions. Administering a drug alters vitals programmatically.",
+                sim_er_tag1: "Time Pressure",
+                sim_er_tag2: "Multiple Endings",
+                sim_ecg_title: "📈 Dynamic ECG Generator",
+                sim_ecg_desc: "Drawing waves programmatically on Canvas. Not static images! Introduce noise and sudden rhythm changes.",
+                sim_ecg_tag1: "Noise/Artifact",
+                sim_ecg_tag2: "Real-time Vitals",
+                intel_title: "AI & Gamification System",
+                intel_desc: "Here we explain how AI integrates with game mechanics to elevate engagement. The chart illustrates the strength of competitive features and their dual impact on user retention and medical education quality.",
+                intel_ai_title: "Adaptive Learning (AI)",
+                intel_ai_desc: "The system detects weaknesses (like repeated failure in AFib reading) and generates custom scenarios to address them. Includes a Chat Tutor explaining errors step-by-step.",
+                intel_game_title: "Gamification System",
+                intel_game_desc: "Pulse Points (XP), ranks from student to ER Legend, daily quests, and a Streak system that extinguishes if training stops.",
+                intel_global_title: "Innovative Global Features",
+                intel_global_desc: "Multiplayer Code Blue for co-op training, AR CPR to measure compression quality, and real-world ECG image import to interactive simulation.",
+                biz_title: "Roadmap & Business Model (Founder)",
+                biz_desc: "The strategic plan for platform launch and revenue generation. Below is the release sequence (Roadmap) and the expected distribution of revenue streams.",
+                biz_rev_title: "Revenue Streams (Monetization)",
+                biz_rev_1_title: "🏢 B2B / Institutions",
+                biz_rev_1_desc: "Licenses for colleges/hospitals + Dashboard",
+                biz_rev_2_title: "⭐ Pro Subscription",
+                biz_rev_2_desc: "$9.99/mo for advanced sims & AI Tutor",
+                biz_rev_3_title: "🆓 Freemium / Certificates",
+                biz_rev_3_desc: "Free basics + Pay-per-certificate",
+                biz_map_title: "Execution Plan (Roadmap)",
+                biz_q1_title: "Q1 - Minimum Viable Product (MVP)",
+                biz_q1_desc: "Basic ECG sim, theoretical lessons, and user management.",
+                biz_q2_title: "Q2 - Version 1 (V1)",
+                biz_q2_desc: "ER simulation launch, gamification, and mobile app (Beta).",
+                biz_q3_title: "Q3 - Version 2 (V2)",
+                biz_q3_desc: "AI Tutor integration and Multiplayer Code Blue system.",
+                footer_text: "This interactive dashboard was built based on the Learn Emergencies with Ghalya design document.",
+                radar_labels: ['Realistic Sim', 'Adaptive AI', 'Gamification', 'Multiplayer', 'Case Variety', 'Instant Feedback'],
+                radar_dataset: 'Feature Strength in Platform',
+                donut_labels: ['B2B / Institutions', 'Pro Subscription', 'Freemium / Certificates']
+            }
+        };
+
+        // --- Functions ---
+        function toggleLanguage() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            
+            // 1. Update HTML direction and language
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            document.documentElement.lang = currentLang;
+
+            // Fix visual arrows based on direction
+            const arrows = document.querySelectorAll('.ltr-arrow');
+            arrows.forEach(arrow => {
+                if(currentLang === 'en') {
+                    arrow.classList.remove('hidden');
+                    arrow.textContent = '➔';
+                } else {
+                    arrow.classList.remove('hidden');
+                    arrow.textContent = '➔'; // Flexbox handles order natively, arrow just needs to exist.
+                    arrow.style.transform = "rotate(180deg)"; // flip arrow for RTL
+                }
+            });
+
+            // 2. Update text content
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (i18n[currentLang][key]) {
+                    el.textContent = i18n[currentLang][key];
+                }
+            });
+
+            // Ensure founder button text is correct based on current state AND language
+            const btn = document.getElementById('view-toggle-btn');
+            btn.textContent = isFounderMode ? i18n[currentLang].btn_founder : i18n[currentLang].btn_student;
+
+            // 3. Update Charts dynamically
+            if (radarChartInstance) {
+                radarChartInstance.data.labels = i18n[currentLang].radar_labels;
+                radarChartInstance.data.datasets[0].label = i18n[currentLang].radar_dataset;
+                radarChartInstance.update();
+            }
+            if (revenueChartInstance) {
+                revenueChartInstance.data.labels = i18n[currentLang].donut_labels;
+                revenueChartInstance.update();
+            }
+        }
+
+        function toggleViewMode() {
+            isFounderMode = !isFounderMode;
+            const btn = document.getElementById('view-toggle-btn');
+            const businessSection = document.getElementById('business');
+            const navBusiness = document.getElementById('nav-business');
+
+            if (isFounderMode) {
+                btn.textContent = i18n[currentLang].btn_founder;
+                btn.classList.replace('bg-stone-100', 'bg-teal-600');
+                btn.classList.replace('text-stone-700', 'text-white');
+                businessSection.classList.remove('hidden');
+                navBusiness.classList.remove('hidden');
+                
+                if (!revenueChartInstance) {
+                    initRevenueChart();
+                }
+            } else {
+                btn.textContent = i18n[currentLang].btn_student;
+                btn.classList.replace('bg-teal-600', 'bg-stone-100');
+                btn.classList.replace('text-white', 'text-stone-700');
+                businessSection.classList.add('hidden');
+                navBusiness.classList.add('hidden');
+            }
+        }
+
+        const tabs = ['architecture', 'content', 'simulation'];
+
+        function switchTab(selectedTab) {
+            tabs.forEach(tab => {
+                const btn = document.getElementById(`tab-${tab}`);
+                const content = document.getElementById(`content-${tab}`);
+                
+                if (tab === selectedTab) {
+                    btn.classList.replace('tab-inactive', 'tab-active');
+                    content.classList.remove('hidden');
+                    content.classList.add('block');
+                } else {
+                    btn.classList.replace('tab-active', 'tab-inactive');
+                    content.classList.remove('block');
+                    content.classList.add('hidden');
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            Chart.defaults.font.family = "'Cairo', sans-serif";
+            Chart.defaults.color = '#57534e';
+
+            // Initial fix for arrow directions on page load
+            const arrows = document.querySelectorAll('.ltr-arrow');
+            arrows.forEach(arrow => {
+                if (document.documentElement.dir === 'rtl') {
+                    arrow.style.transform = "rotate(180deg)";
+                }
+            });
+
+            const ctxRadar = document.getElementById('aiRadarChart').getContext('2d');
+            radarChartInstance = new Chart(ctxRadar, {
+                type: 'radar',
+                data: {
+                    labels: i18n[currentLang].radar_labels,
+                    datasets: [{
+                        label: i18n[currentLang].radar_dataset,
+                        data: [95, 90, 85, 80, 95, 100],
+                        backgroundColor: 'rgba(13, 148, 136, 0.2)',
+                        borderColor: 'rgba(13, 148, 136, 1)',
+                        pointBackgroundColor: 'rgba(13, 148, 136, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(13, 148, 136, 1)'
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { color: 'rgba(0, 0, 0, 0.05)' },
+                            grid: { color: 'rgba(0, 0, 0, 0.05)' },
+                            pointLabels: {
+                                font: { size: 12, family: "'Cairo', sans-serif", weight: 'bold' }
+                            },
+                            ticks: { display: false, min: 0, max: 100 }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(28, 25, 23, 0.9)',
+                            titleFont: { family: "'Cairo', sans-serif" },
+                            bodyFont: { family: "'Cairo', sans-serif" },
+                            padding: 10,
+                            cornerRadius: 8
+                        }
+                    }
+                }
+            });
+
+            window.initRevenueChart = function() {
+                const ctxRev = document.getElementById('revenueChart').getContext('2d');
+                revenueChartInstance = new Chart(ctxRev, {
+                    type: 'doughnut',
+                    data: {
+                        labels: i18n[currentLang].donut_labels,
+                        datasets: [{
+                            data: [50, 35, 15],
+                            backgroundColor: ['#0d9488', '#f59e0b', '#64748b'],
+                            borderWidth: 0,
+                            hoverOffset: 4
+                        }]
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        cutout: '70%',
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    font: { family: "'Cairo', sans-serif", size: 13 },
+                                    padding: 20,
+                                    usePointStyle: true,
+                                    pointStyle: 'circle'
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return ' ' + context.label + ': ' + context.parsed + '%';
+                                    }
+                                },
+                                backgroundColor: 'rgba(28, 25, 23, 0.9)',
+                                titleFont: { family: "'Cairo', sans-serif" },
+                                bodyFont: { family: "'Cairo', sans-serif", size: 14 },
+                                padding: 12,
+                                cornerRadius: 8
+                            }
+                        }
+                    }
+                });
+            };
+        });
+    </script>
+</body>
+</html>
